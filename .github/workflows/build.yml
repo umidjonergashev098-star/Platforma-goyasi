@@ -1,0 +1,95 @@
+name: OnePass User App — Build (APK + Web)
+
+# Ilovani avtomatik build qiladi:
+#  - Android APK  -> "Artifacts" bo'limidan yuklab telefonga o'rnatiladi
+#  - Web          -> GitHub Pages'ga joylanadi (brauzerda ochiladigan havola)
+
+on:
+  push:
+    branches: [feature/user-mobile-app, main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # ───────────────────────── Android APK ─────────────────────────
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: onepass_user_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.24.5"
+
+      - name: Platforma papkalarini generatsiya qilish (android)
+        run: flutter create . --org uz.onepass --project-name onepass_user_app --platforms=android
+
+      - name: Paketlar
+        run: flutter pub get
+
+      - name: APK build (release)
+        run: flutter build apk --release
+
+      - name: APK ni artifact sifatida yuklash
+        uses: actions/upload-artifact@v4
+        with:
+          name: onepass-android-apk
+          path: onepass_user_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  # ───────────────────────── Web (GitHub Pages) ─────────────────────────
+  web:
+    name: Web (GitHub Pages)
+    runs-on: ubuntu-latest
+    # Web build muvaffaqiyatsiz bo'lsa ham umumiy workflow yiqilmaydi (APK asosiy):
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.24.5"
+
+      - name: Platforma papkalarini generatsiya qilish (web)
+        working-directory: onepass_user_app
+        run: flutter create . --org uz.onepass --project-name onepass_user_app --platforms=web
+
+      - name: Paketlar
+        working-directory: onepass_user_app
+        run: flutter pub get
+
+      - name: Web build (release)
+        working-directory: onepass_user_app
+        run: flutter build web --release --base-href "/OnePass/"
+
+      - name: Pages sozlash
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Pages artifactini yuklash
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: onepass_user_app/build/web
+
+      - name: GitHub Pages'ga deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
