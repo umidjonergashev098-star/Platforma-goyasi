@@ -1,0 +1,248 @@
+
+<style>
+:root { --bg: #1A1A2E; --surface: #16213E; --surface2: #0F3460; --accent: #00D4AA; --text: #E8E8F0; --muted: #8888AA; --border: #2A2A4A; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: transparent; font-family: 'DM Mono', monospace; }
+.wrap { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.section-title { font-size: 11px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; font-weight: 600; padding: 4px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.grid { display: grid; gap: 8px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.table-card { background: #1E1E35; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.2s; }
+.table-card:hover { border-color: var(--accent); }
+.table-head { background: var(--surface2); padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
+.table-head .icon { width: 22px; height: 22px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.table-name { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+.table-body { padding: 6px 12px 8px; }
+.field { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 11px; }
+.field-name { color: var(--text); flex: 1; }
+.field-type { color: var(--muted); font-size: 10px; }
+.badge { padding: 1px 5px; border-radius: 3px; font-size: 9px; font-weight: 700; }
+.pk { background: #C9A84C22; color: #C9A84C; }
+.fk { background: #00D4AA22; color: #00D4AA; }
+.uq { background: #8888FF22; color: #9999FF; }
+.rel-section { background: #1E1E35; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.rel-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 11px; color: var(--text); border-bottom: 1px solid #2A2A4A22; }
+.rel-row:last-child { border-bottom: none; }
+.rel-from { color: var(--accent); font-weight: 600; min-width: 140px; }
+.rel-arrow { color: var(--muted); }
+.rel-to { color: #C9A84C; }
+.rel-type { color: var(--muted); font-size: 10px; margin-left: auto; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stat { background: #1E1E35; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 700; color: var(--accent); }
+.stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+</style>
+<div class="wrap">
+
+<div class="stats">
+  <div class="stat"><div class="stat-num">12</div><div class="stat-lbl">Jadval</div></div>
+  <div class="stat"><div class="stat-num">8</div><div class="stat-lbl">Modul</div></div>
+  <div class="stat"><div class="stat-num">4</div><div class="stat-lbl">Til</div></div>
+  <div class="stat"><div class="stat-num">6</div><div class="stat-lbl">Rol</div></div>
+</div>
+
+<div class="section-title">Asosiy jadvallar</div>
+<div class="grid g3">
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#00D4AA22">👤</div><span class="table-name">users</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">phone</span><span class="badge uq">UQ</span></div>
+    <div class="field"><span class="field-name">name</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">photo_url</span><span class="field-type">text</span></div>
+    <div class="field"><span class="field-name">lang</span><span class="field-type">uz-latn/uz-cyrl/ru/en</span></div>
+    <div class="field"><span class="field-name">pin_hash</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">device_id</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">status</span><span class="field-type">active/blocked</span></div>
+    <div class="field"><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#C9A84C22">🏢</div><span class="table-name">businesses</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">owner_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">name</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">category_id</span><span class="badge fk">FK</span></div>
+    <div class="field"><span class="field-name">lat, lng</span><span class="field-type">decimal</span></div>
+    <div class="field"><span class="field-name">address</span><span class="field-type">text</span></div>
+    <div class="field"><span class="field-name">phone</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">verified</span><span class="field-type">boolean</span></div>
+    <div class="field"><span class="field-name">tarif_id</span><span class="badge fk">FK→tarifs</span></div>
+    <div class="field"><span class="field-name">status</span><span class="field-type">active/pending/blocked</span></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#8888FF22">🔑</div><span class="table-name">business_users</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">business_id</span><span class="badge fk">FK→businesses</span></div>
+    <div class="field"><span class="field-name">user_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">role</span><span class="field-type">owner/cashier/manager</span></div>
+    <div class="field"><span class="field-name">permissions</span><span class="field-type">jsonb</span></div>
+    <div class="field"><span class="field-name">created_by</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">is_active</span><span class="field-type">boolean</span></div>
+  </div>
+</div>
+
+</div>
+
+<div class="grid g3">
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#00D4AA22">📦</div><span class="table-name">products</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">business_id</span><span class="badge fk">FK→businesses</span></div>
+    <div class="field"><span class="field-name">name_uz, name_ru, name_en</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">price</span><span class="field-type">decimal</span></div>
+    <div class="field"><span class="field-name">barcode</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">linko_code</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">stock</span><span class="field-type">integer</span></div>
+    <div class="field"><span class="field-name">category_id</span><span class="badge fk">FK</span></div>
+    <div class="field"><span class="field-name">is_active</span><span class="field-type">boolean</span></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#C9A84C22">🧾</div><span class="table-name">transactions</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">user_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">business_id</span><span class="badge fk">FK→businesses</span></div>
+    <div class="field"><span class="field-name">kassir_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">amount</span><span class="field-type">decimal</span></div>
+    <div class="field"><span class="field-name">discount_amount</span><span class="field-type">decimal</span></div>
+    <div class="field"><span class="field-name">payment_type</span><span class="field-type">cash/card/qr</span></div>
+    <div class="field"><span class="field-name">qr_session_id</span><span class="badge fk">FK→qr_sessions</span></div>
+    <div class="field"><span class="field-name">promo_code_id</span><span class="badge fk">FK</span></div>
+    <div class="field"><span class="field-name">fiscal_number</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#FF444422">📱</div><span class="table-name">qr_sessions</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">user_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">business_id</span><span class="badge fk">FK→businesses</span></div>
+    <div class="field"><span class="field-name">hash</span><span class="badge uq">UQ</span></div>
+    <div class="field"><span class="field-name">lat, lng</span><span class="field-type">decimal</span></div>
+    <div class="field"><span class="field-name">payment_type</span><span class="field-type">cash/card</span></div>
+    <div class="field"><span class="field-name">expires_at</span><span class="field-type">timestamp</span></div>
+    <div class="field"><span class="field-name">used_at</span><span class="field-type">timestamp/null</span></div>
+    <div class="field"><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+  </div>
+</div>
+
+</div>
+
+<div class="grid g3">
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#00D4AA22">🎁</div><span class="table-name">promotions</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">business_id</span><span class="badge fk">FK→businesses</span></div>
+    <div class="field"><span class="field-name">type</span><span class="field-type">discount/gift/cashback</span></div>
+    <div class="field"><span class="field-name">discount_pct</span><span class="field-type">decimal (max 70)</span></div>
+    <div class="field"><span class="field-name">title_uz, title_ru, title_en</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">starts_at, ends_at</span><span class="field-type">timestamp</span></div>
+    <div class="field"><span class="field-name">status</span><span class="field-type">pending/active/rejected/ended</span></div>
+    <div class="field"><span class="field-name">approved_by</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">reject_reason</span><span class="field-type">text</span></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#8888FF22">⭐</div><span class="table-name">reviews</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">user_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">business_id</span><span class="badge fk">FK→businesses</span></div>
+    <div class="field"><span class="field-name">rating</span><span class="field-type">1–5</span></div>
+    <div class="field"><span class="field-name">comment</span><span class="field-type">text</span></div>
+    <div class="field"><span class="field-name">reply</span><span class="field-type">text</span></div>
+    <div class="field"><span class="field-name">media_url</span><span class="field-type">text</span></div>
+    <div class="field"><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#C9A84C22">🔔</div><span class="table-name">subscriptions</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">user_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">plan</span><span class="field-type">standard/premium/vip/exclusive</span></div>
+    <div class="field"><span class="field-name">price</span><span class="field-type">decimal</span></div>
+    <div class="field"><span class="field-name">payment_method</span><span class="field-type">payme/click/uzum</span></div>
+    <div class="field"><span class="field-name">starts_at</span><span class="field-type">timestamp</span></div>
+    <div class="field"><span class="field-name">ends_at</span><span class="field-type">timestamp</span></div>
+    <div class="field"><span class="field-name">auto_renew</span><span class="field-type">boolean</span></div>
+  </div>
+</div>
+
+</div>
+
+<div class="section-title">Qo'shimcha jadvallar</div>
+<div class="grid g3">
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#00D4AA22">📖</div><span class="table-name">audit_logs</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">actor_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">action</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">entity / entity_id</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">old_val / new_val</span><span class="field-type">jsonb</span></div>
+    <div class="field"><span class="field-name">ip / device</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#FF444422">🗑️</div><span class="table-name">deleted_records</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">table_name</span><span class="field-type">varchar</span></div>
+    <div class="field"><span class="field-name">record_id</span><span class="field-type">uuid</span></div>
+    <div class="field"><span class="field-name">data</span><span class="field-type">jsonb (to'liq nusxa)</span></div>
+    <div class="field"><span class="field-name">deleted_by</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">deleted_at</span><span class="field-type">timestamp</span></div>
+    <div class="field"><span class="field-name">permanent_at</span><span class="field-type">deleted_at + 30kun</span></div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-head"><div class="icon" style="background:#8888FF22">📊</div><span class="table-name">stories</span></div>
+  <div class="table-body">
+    <div class="field"><span class="field-name">id</span><span class="badge pk">PK</span></div>
+    <div class="field"><span class="field-name">user_id</span><span class="badge fk">FK→users</span></div>
+    <div class="field"><span class="field-name">business_id</span><span class="badge fk">FK→businesses</span></div>
+    <div class="field"><span class="field-name">media_url</span><span class="field-type">text</span></div>
+    <div class="field"><span class="field-name">lat, lng</span><span class="field-type">decimal (geo)</span></div>
+    <div class="field"><span class="field-name">expires_at</span><span class="field-type">+24 soat</span></div>
+    <div class="field"><span class="field-name">is_reported</span><span class="field-type">boolean</span></div>
+  </div>
+</div>
+
+</div>
+
+<div class="section-title">Jadvallar orasidagi asosiy munosabatlar</div>
+<div class="rel-section">
+  <div class="rel-row"><span class="rel-from">users</span><span class="rel-arrow">──1:N──▶</span><span class="rel-to">businesses</span><span class="rel-type">Bir user ko'p biznes ochaoladi</span></div>
+  <div class="rel-row"><span class="rel-from">businesses</span><span class="rel-arrow">──1:N──▶</span><span class="rel-to">business_users</span><span class="rel-type">Biznesda ko'p xodim bo'laoladi</span></div>
+  <div class="rel-row"><span class="rel-from">businesses</span><span class="rel-arrow">──1:N──▶</span><span class="rel-to">products</span><span class="rel-type">Biznesda ko'p mahsulot</span></div>
+  <div class="rel-row"><span class="rel-from">users + businesses</span><span class="rel-arrow">──N:1──▶</span><span class="rel-to">transactions</span><span class="rel-type">Har tranzaksiyada 1 user + 1 biznes</span></div>
+  <div class="rel-row"><span class="rel-from">users + businesses</span><span class="rel-arrow">──N:1──▶</span><span class="rel-to">qr_sessions</span><span class="rel-type">QR = user + biznes + vaqt + geo</span></div>
+  <div class="rel-row"><span class="rel-from">businesses</span><span class="rel-arrow">──1:N──▶</span><span class="rel-to">promotions</span><span class="rel-type">Biznesda ko'p aksiya</span></div>
+  <div class="rel-row"><span class="rel-from">users</span><span class="rel-arrow">──1:N──▶</span><span class="rel-to">subscriptions</span><span class="rel-type">User bir necha marta obuna yangilaydi</span></div>
+  <div class="rel-row"><span class="rel-from">users + businesses</span><span class="rel-arrow">──N:1──▶</span><span class="rel-to">reviews</span><span class="rel-type">Har sharh 1 user + 1 biznes</span></div>
+</div>
+
+</div>
