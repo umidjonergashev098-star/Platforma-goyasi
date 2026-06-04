@@ -26,6 +26,30 @@ class BusinessModel {
     this.isFavorite = false,
   });
 
+  /// Backend (`GET /businesses`, `GET /businesses/:id`) javobidan model yasaydi.
+  factory BusinessModel.fromJson(Map<String, dynamic> json) {
+    return BusinessModel(
+      id: json['id'] as String,
+      name: (json['name'] ?? '') as String,
+      categoryId: (json['categoryId'] ?? '') as String,
+      categoryName: (json['categoryName'] ?? '') as String,
+      imageColor: (json['imageColor'] as num?)?.toInt() ?? 0xFF455A64,
+      rating: (json['rating'] as num?)?.toDouble() ?? 0,
+      reviewCount: (json['reviewCount'] as num?)?.toInt() ?? 0,
+      discountPercent: (json['discountPercent'] as num?)?.toInt() ?? 0,
+      distanceMeters: (json['distanceMeters'] as num?)?.toInt() ?? 0,
+      address: (json['address'] ?? '') as String,
+      phone: (json['phone'] ?? '') as String,
+      lat: (json['lat'] as num?)?.toDouble() ?? 0,
+      lng: (json['lng'] as num?)?.toDouble() ?? 0,
+      isOpen: (json['isOpen'] as bool?) ?? true,
+      todayHours: (json['todayHours'] ?? '') as String,
+      description: (json['description'] ?? '') as String,
+      isNew: (json['isNew'] as bool?) ?? false,
+      isFavorite: (json['isFavorite'] as bool?) ?? false,
+    );
+  }
+
   final String id;
   final String name;
   final String categoryId;
