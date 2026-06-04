@@ -134,3 +134,21 @@ prisma/
 ---
 
 **OOO ONEPASS NASIB** · INN: 312748513
+
+
+---
+
+## 🏪 Biznes Dashboard endpointlari (`/business-admin/*`)
+
+Faqat `BUSINESS_OWNER` / `MANAGER` / `SUPER_ADMIN` rollari uchun (RBAC).
+
+| Metod | Yo'l | Tavsif |
+|-------|------|--------|
+| GET | `/business-admin/overview` | KPI, daromad grafigi, oxirgi faoliyat, bildirishnomalar |
+| GET | `/business-admin/customers` | Mijozlar (tashriflar, xarid, segment) |
+| GET | `/business-admin/statistics` | Segmentlar + to'lov turlari ulushi |
+| GET / POST / PATCH / DELETE | `/business-admin/products` | Mahsulot katalogi (CRUD) |
+| GET / POST / DELETE | `/business-admin/employees` | Xodimlar (RBAC) |
+| GET / POST | `/business-admin/promotions` | Aksiyalar (yaratish → PENDING) |
+
+**Demo biznes egasi:** telefon `+998901112233`, OTP `123456` → "Caffe Mocco" dashboardi (mahsulotlar, xodimlar, ~50 tranzaksiya bilan).

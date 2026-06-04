@@ -1,11 +1,13 @@
 /* eslint-disable no-console */
 import {
+  BusinessRole,
   NotificationType,
   PaymentType,
   PlanType,
   PrismaClient,
   PromotionType,
   SubscriptionPaymentMethod,
+  UserRole,
 } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -177,6 +179,101 @@ async function main(): Promise<void> {
     businessIdByKey.set(b.key, created.id);
   }
   console.log(`✅ ${businesses.length} ta biznes`);
+
+  // ───────────── Biznes egasi + "Caffe Mocco"ni unga biriktirish ─────────────
+  const owner = await prisma.user.upsert({
+    where: { phone: '+998901112233' },
+    create: {
+      phone: '+998901112233',
+      name: 'Jahongir',
+      surname: 'Egamberdiyev',
+      role: UserRole.BUSINESS_OWNER,
+      verified: true,
+    },
+    update: { role: UserRole.BUSINESS_OWNER, name: 'Jahongir', surname: 'Egamberdiyev' },
+  });
+  const moccoId = businessIdByKey.get('b1')!;
+  await prisma.business.update({ where: { id: moccoId }, data: { ownerId: owner.id } });
+
+  // Mahsulotlar
+  const moccoProducts = [
+    { name: 'Kapuchino', price: 28000, barcode: '4780001', stock: 999, category: 'Ichimliklar' },
+    { name: 'Latte', price: 30000, barcode: '4780002', stock: 999, category: 'Ichimliklar' },
+    { name: 'Tiramisu', price: 42000, barcode: '4780003', stock: 24, category: 'Shirinliklar' },
+    { name: 'Klub sendvich', price: 55000, barcode: '4780004', stock: 18, category: 'Taomlar' },
+    { name: 'Fresh apelsin', price: 35000, barcode: '4780005', stock: 0, category: 'Ichimliklar' },
+  ];
+  for (const p of moccoProducts) {
+    await prisma.product.create({
+      data: {
+        businessId: moccoId,
+        nameUz: p.name,
+        price: p.price,
+        barcode: p.barcode,
+        stock: p.stock,
+        category: p.category,
+      },
+    });
+  }
+
+  // Xodimlar (business_users)
+  const staff = [
+    { phone: '+998907771122', name: 'Nodira Yusupova', role: BusinessRole.MANAGER },
+    { phone: '+998934445566', name: 'Bekzod Aliyev', role: BusinessRole.CASHIER },
+    { phone: '+998943332211', name: 'Malika Sobirova', role: BusinessRole.CASHIER },
+  ];
+  for (const s of staff) {
+    const u = await prisma.user.upsert({
+      where: { phone: s.phone },
+      create: {
+        phone: s.phone,
+        name: s.name,
+        role: s.role === BusinessRole.MANAGER ? UserRole.MANAGER : UserRole.CASHIER,
+      },
+      update: { name: s.name },
+    });
+    await prisma.businessUser.create({
+      data: { businessId: moccoId, userId: u.id, role: s.role, createdById: owner.id },
+    });
+  }
+
+  // Qo'shimcha mijozlar + tranzaksiyalar (dashboard statistikasi uchun)
+  const extraCustomers = [
+    { phone: '+998900000011', name: 'Dilnoza Rahimova' },
+    { phone: '+998900000012', name: 'Sardor Maxmudov' },
+    { phone: '+998900000013', name: 'Kamola Tosheva' },
+    { phone: '+998900000014', name: 'Jasur Xolmatov' },
+  ];
+  const custIds: string[] = [];
+  for (const c of extraCustomers) {
+    const u = await prisma.user.upsert({
+      where: { phone: c.phone },
+      create: { phone: c.phone, name: c.name },
+      update: {},
+    });
+    custIds.push(u.id);
+  }
+  const payTypes = [PaymentType.CASH, PaymentType.CARD, PaymentType.QR];
+  for (let i = 0; i < 48; i++) {
+    const cust = custIds[i % custIds.length];
+    const amount = 25000 + Math.floor(Math.random() * 120000);
+    const discount = Math.round(amount * 0.25);
+    const daysAgo = Math.floor(Math.random() * 7);
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    d.setHours(9 + Math.floor(Math.random() * 12), Math.floor(Math.random() * 60), 0, 0);
+    await prisma.transaction.create({
+      data: {
+        userId: cust,
+        businessId: moccoId,
+        amount,
+        discountAmount: discount,
+        paymentType: payTypes[i % 3],
+        createdAt: d,
+      },
+    });
+  }
+  console.log('✅ biznes egasi (+998901112233) + mahsulotlar + xodimlar + tranzaksiyalar');
 
   // ───────────── Aksiyalar ─────────────
   const promotions: {

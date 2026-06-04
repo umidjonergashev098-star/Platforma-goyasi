@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
+import { BusinessAdminModule } from './business-admin/business-admin.module';
 import { BusinessesModule } from './businesses/businesses.module';
 import { CategoriesModule } from './categories/categories.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -28,6 +29,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     CategoriesModule,
     BusinessesModule,
+    BusinessAdminModule,
     SubscriptionsModule,
     QrModule,
     PromotionsModule,

@@ -60,3 +60,27 @@ src/
 ---
 
 **OOO ONEPASS NASIB** · INN: 312748513
+
+
+---
+
+## 🔌 Real backend bilan ishlatish (to'liq ulangan)
+
+Barcha sahifalar `business-admin` API'ga ulangan (demo fallback bilan). Jonli sinash:
+
+1. Backendni ishga tushiring:
+   ```bash
+   cd ../onepass_backend && docker compose up --build
+   ```
+2. Dashboard uchun `.env.local`:
+   ```bash
+   NEXT_PUBLIC_USE_MOCK=false
+   NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api
+   ```
+3. `npm run dev` → **biznes egasi** bilan kiring:
+   - Telefon: `+998901112233`
+   - OTP: `123456`
+
+Dashboard real ma'lumotni ko'rsatadi: KPI, mijozlar, mahsulotlar (qo'shish/o'chirish), xodimlar (qo'shish), aksiyalar (yaratish → marketing tasdig'i), statistika.
+
+> `NEXT_PUBLIC_USE_MOCK=true` (default) bo'lsa — backend shart emas, demo ma'lumot ishlatiladi.

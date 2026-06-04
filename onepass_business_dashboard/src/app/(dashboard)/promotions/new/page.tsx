@@ -4,21 +4,29 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { NeuCard } from "@/components/ui/NeuCard";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { config } from "@/lib/config";
+import { businessApi } from "@/lib/data";
 import { CheckCircle2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const TYPES = ["Chegirma", "Sovg'a", "Cashback", "Bonus xizmat"];
+const TYPES = [
+  { label: "Chegirma", value: "DISCOUNT" },
+  { label: "Sovg'a", value: "GIFT" },
+  { label: "Cashback", value: "CASHBACK" },
+  { label: "Bonus xizmat", value: "BONUS" },
+];
 const AUDIENCES = ["Barchasi", "VIP", "Yangi", "Segment"];
 
 export default function NewPromotionPage() {
   const router = useRouter();
   const [title, setTitle] = useState("");
-  const [type, setType] = useState(TYPES[0]);
+  const [type, setType] = useState(TYPES[0].value);
   const [discount, setDiscount] = useState("");
   const [audience, setAudience] = useState(AUDIENCES[0]);
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
 
   function validate(): string | null {
@@ -30,14 +38,29 @@ export default function NewPromotionPage() {
     return null;
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     const err = validate();
     if (err) {
       setError(err);
       return;
     }
     setError(null);
-    setDone(true);
+    setSaving(true);
+    try {
+      if (!config.useMock) {
+        await businessApi.createPromotion({
+          title,
+          type,
+          discountPct: Number(discount),
+          description,
+        });
+      }
+      setDone(true);
+    } catch (e) {
+      setError("Yuborishda xato yuz berdi. Backend ishlayaptimi?");
+    } finally {
+      setSaving(false);
+    }
   }
 
   if (done) {
@@ -79,8 +102,8 @@ export default function NewPromotionPage() {
               className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-gold"
             >
               {TYPES.map((t) => (
-                <option key={t} value={t} className="bg-card">
-                  {t}
+                <option key={t.value} value={t.value} className="bg-card">
+                  {t.label}
                 </option>
               ))}
             </select>
@@ -125,7 +148,9 @@ export default function NewPromotionPage() {
         {error && <p className="text-sm text-danger">{error}</p>}
 
         <div className="flex gap-3">
-          <Button onClick={handleSubmit}>Marketingga yuborish</Button>
+          <Button onClick={handleSubmit} disabled={saving}>
+            {saving ? "Yuborilmoqda..." : "Marketingga yuborish"}
+          </Button>
           <Button variant="ghost" onClick={() => router.push("/promotions")}>
             Bekor qilish
           </Button>
