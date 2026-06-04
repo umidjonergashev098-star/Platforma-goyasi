@@ -152,3 +152,21 @@ Faqat `BUSINESS_OWNER` / `MANAGER` / `SUPER_ADMIN` rollari uchun (RBAC).
 | GET / POST | `/business-admin/promotions` | Aksiyalar (yaratish → PENDING) |
 
 **Demo biznes egasi:** telefon `+998901112233`, OTP `123456` → "Caffe Mocco" dashboardi (mahsulotlar, xodimlar, ~50 tranzaksiya bilan).
+
+
+---
+
+## 🧾 POS (Kassa) endpointlari (`/pos/*`)
+
+Faqat `CASHIER` / `MANAGER` / `BUSINESS_OWNER` / `SUPER_ADMIN` rollari uchun.
+
+| Metod | Yo'l | Tavsif |
+|-------|------|--------|
+| GET | `/pos/session` | Kassir biznesi + bugungi sotuv summasi |
+| GET | `/pos/products` | Biznesning aktiv mahsulotlari |
+| POST | `/pos/checkout` | Savat + QR → chegirma qo'llab, tranzaksiya yozadi |
+
+`POST /pos/checkout` body: `{ qrHash, items: [{ productId, qty }], paymentType }`.
+QR tekshiriladi (bir martalik, muddatli, shu biznesga tegishli), chegirma biznes foizidan hisoblanadi, QR yopiladi va chek qaytariladi.
+
+**Demo kassir:** `+998934445566` / `+998943332211`, OTP `123456`.

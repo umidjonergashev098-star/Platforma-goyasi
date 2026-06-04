@@ -11,6 +11,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { NotificationsModule } from './notifications/notifications.module';
+import { PosModule } from './pos/pos.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { PromotionsModule } from './promotions/promotions.module';
 import { QrModule } from './qr/qr.module';
@@ -32,6 +33,7 @@ import { UsersModule } from './users/users.module';
     BusinessAdminModule,
     SubscriptionsModule,
     QrModule,
+    PosModule,
     PromotionsModule,
     TransactionsModule,
     ReviewsModule,

@@ -113,3 +113,58 @@ export function promoTypeLabel(type: string): string {
   };
   return map[type] ?? type;
 }
+
+
+// ───────────────────────── POS (Kassa) ─────────────────────────
+
+export interface PosProduct {
+  id: string;
+  name: string;
+  price: number;
+  category: string;
+  barcode?: string;
+  stock?: number;
+}
+
+export interface ReceiptLine {
+  name: string;
+  qty: number;
+  price: number;
+  total: number;
+}
+
+export interface PosReceipt {
+  transactionId: string;
+  lines: ReceiptLine[];
+  subtotal: number;
+  discountPercent: number;
+  discount: number;
+  total: number;
+  paymentType: string;
+  customer: { name: string; phone: string };
+}
+
+export interface PosSession {
+  business: { id: string; name: string; discountPercent: number };
+  today: { count: number; total: number };
+}
+
+export const posApi = {
+  session: () => api.get<PosSession>("/pos/session"),
+  products: () => api.get<PosProduct[]>("/pos/products"),
+  checkout: (body: {
+    qrHash: string;
+    items: { productId: string; qty: number }[];
+    paymentType: string;
+  }) => api.post<PosReceipt>("/pos/checkout", body),
+};
+
+export const posMock = {
+  session: {
+    business: { id: "mock", name: "Caffe Mocco", discountPercent: 25 },
+    today: { count: 12, total: 1_240_000 },
+  } as PosSession,
+  products: mockProducts
+    .filter((p) => p.active)
+    .map((p) => ({ id: p.id, name: p.name, price: p.price, category: p.category })) as PosProduct[],
+};

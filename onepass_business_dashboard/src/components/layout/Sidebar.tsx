@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Megaphone,
   Package,
+  ScanLine,
   Settings,
   UserCog,
   Users,
@@ -62,10 +63,19 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="mt-4 rounded-xl bg-card p-3 text-[11px] text-muted shadow-neu-sm">
-        OOO ONEPASS NASIB
-        <br />
-        INN: 312748513
+      <div className="mt-4 space-y-3">
+        <Link
+          href="/pos"
+          className="flex items-center gap-3 rounded-xl border border-gold/40 px-3 py-2.5 text-sm text-gold transition hover:bg-gold/10"
+        >
+          <ScanLine size={19} />
+          Kassa (POS)
+        </Link>
+        <div className="rounded-xl bg-card p-3 text-[11px] text-muted shadow-neu-sm">
+          OOO ONEPASS NASIB
+          <br />
+          INN: 312748513
+        </div>
       </div>
     </aside>
   );

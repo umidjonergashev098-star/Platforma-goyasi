@@ -84,3 +84,21 @@ Barcha sahifalar `business-admin` API'ga ulangan (demo fallback bilan). Jonli si
 Dashboard real ma'lumotni ko'rsatadi: KPI, mijozlar, mahsulotlar (qo'shish/o'chirish), xodimlar (qo'shish), aksiyalar (yaratish → marketing tasdig'i), statistika.
 
 > `NEXT_PUBLIC_USE_MOCK=true` (default) bo'lsa — backend shart emas, demo ma'lumot ishlatiladi.
+
+
+---
+
+## 🧾 POS (Kassa) paneli — `/pos`
+
+Biznes dashboard bilan **bitta loyihada**, lekin **to'liq alohida bo'lim**: o'zining kassir login'i (`/pos/login`) va fullscreen (sidebarsiz, planshetbop) interfeysi bilan. Kassir faqat sotuv ekranini ko'radi.
+
+**Ishlash oqimi:**
+1. Kassir kiradi (`/pos/login`) — telefon + OTP (`CASHIER` roli)
+2. Mahsulot katalogidan savatga qo'shadi (miqdor +/-)
+3. Mijozning **QR kodini** kiritadi/skanerlaydi
+4. To'lov turini tanlaydi (Naqd / Karta / QR)
+5. "To'lovni qabul qilish" → chegirma avtomatik qo'llanadi, chek chiqadi, tranzaksiya yoziladi
+
+**Demo kassir:** `+998934445566` yoki `+998943332211`, OTP `123456`.
+
+> Real rejimda QR checkout uchun mijoz (mobil ilovada) Caffe Mocco'da QR generatsiya qilishi kerak. Demo rejimda QR maydoniga istalgan matn kiritsangiz, sotuv simulyatsiya qilinadi.
