@@ -156,7 +156,7 @@ export const contests = [
 
 // ───────────────────────── Mukofotlar / Sovg'alar (UNIKAL) ─────────────────────────
 export const rewards = [
-  { id: "rw1", name: "Bepul kapuchino", cost: 1_000, type: "Bepul mahsulot", claimed: 86, active: true },
+  { id: "rw1", name: "Bepul non (1 dona)", cost: 1_000, type: "Bepul mahsulot", claimed: 86, active: true },
   { id: "rw2", name: "−20% chegirma kuponi", cost: 1_500, type: "Chegirma", claimed: 142, active: true },
   { id: "rw3", name: "VIP tarifga 1 oy", cost: 5_000, type: "Tarif", claimed: 12, active: true },
   { id: "rw4", name: "Sovg'a to'plami", cost: 8_000, type: "Sovg'a", claimed: 4, active: false },
@@ -171,12 +171,12 @@ export const campaigns = [
 
 // ───────────────────────── Hisobotlar (ABC) ─────────────────────────
 export const abcProducts = [
-  { name: "Kapuchino", revenue: 12_400_000, share: 22, group: "A" },
-  { name: "Latte", revenue: 9_800_000, share: 17, group: "A" },
-  { name: "Klub sendvich", revenue: 7_200_000, share: 13, group: "A" },
-  { name: "Tiramisu", revenue: 5_100_000, share: 9, group: "B" },
-  { name: "Fresh apelsin", revenue: 3_400_000, share: 6, group: "B" },
-  { name: "Choy", revenue: 1_900_000, share: 3, group: "C" },
+  { name: "Sut 1L", revenue: 12_400_000, share: 22, group: "A" },
+  { name: "Non", revenue: 9_800_000, share: 17, group: "A" },
+  { name: "Guruch 1kg", revenue: 7_200_000, share: 13, group: "A" },
+  { name: "Shakar 1kg", revenue: 5_100_000, share: 9, group: "B" },
+  { name: "Olma", revenue: 3_400_000, share: 6, group: "B" },
+  { name: "Tuxum (10 dona)", revenue: 1_900_000, share: 3, group: "C" },
 ];
 
 export const topProductsBar = abcProducts.slice(0, 5).map((p) => ({ name: p.name, value: Math.round(p.revenue / 1000) }));

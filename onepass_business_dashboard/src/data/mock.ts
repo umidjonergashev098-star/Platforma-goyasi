@@ -56,10 +56,10 @@ export interface Employee {
 }
 
 export const businessProfile = {
-  name: "Caffe Mocco",
-  category: "Kafe va Restoran",
+  name: "Oila Market",
+  category: "Oziq-ovqat do'koni",
   plan: "Pro",
-  address: "Toshkent sh., Amir Temur ko'chasi 12",
+  address: "Toshkent sh., Chilonzor 9-kvartal",
 };
 
 export const kpis = {
@@ -96,18 +96,20 @@ export const customers: Customer[] = [
 ];
 
 export const promotions: Promotion[] = [
-  { id: "p1", title: "Ikkinchi qahva sovg'a", type: "Sovg'a", discountPct: 50, status: "active", period: "01.06 – 30.06" },
-  { id: "p2", title: "Nonushta menyusiga 20%", type: "Chegirma", discountPct: 20, status: "pending", period: "10.06 – 10.07" },
-  { id: "p3", title: "Tavalludingiz bilan -30%", type: "Chegirma", discountPct: 30, status: "rejected", period: "05.06 – 05.07", rejectReason: "Rasm sifati past — yangilang" },
-  { id: "p4", title: "Bahorgi aksiya", type: "Cashback", discountPct: 15, status: "ended", period: "01.03 – 31.03" },
+  { id: "p1", title: "Sutga 2+1 aksiya", type: "Sovg'a", discountPct: 33, status: "active", period: "01.06 – 30.06" },
+  { id: "p2", title: "Bakaleyaga 15% chegirma", type: "Chegirma", discountPct: 15, status: "pending", period: "10.06 – 10.07" },
+  { id: "p3", title: "Mevalarga -20%", type: "Chegirma", discountPct: 20, status: "rejected", period: "05.06 – 05.07", rejectReason: "Rasm sifati past — yangilang" },
+  { id: "p4", title: "Bahorgi cashback", type: "Cashback", discountPct: 10, status: "ended", period: "01.03 – 31.03" },
 ];
 
 export const products: Product[] = [
-  { id: "pr1", name: "Kapuchino", price: 28_000, barcode: "4780001", stock: 999, category: "Ichimliklar", active: true },
-  { id: "pr2", name: "Latte", price: 30_000, barcode: "4780002", stock: 999, category: "Ichimliklar", active: true },
-  { id: "pr3", name: "Tiramisu", price: 42_000, barcode: "4780003", stock: 24, category: "Shirinliklar", active: true },
-  { id: "pr4", name: "Klub sendvich", price: 55_000, barcode: "4780004", stock: 18, category: "Taomlar", active: true },
-  { id: "pr5", name: "Fresh apelsin", price: 35_000, barcode: "4780005", stock: 0, category: "Ichimliklar", active: false },
+  { id: "pr1", name: "Olma", price: 18_000, barcode: "2000001", stock: 45, category: "Mevalar", active: true },
+  { id: "pr2", name: "Non", price: 4_000, barcode: "2000002", stock: 120, category: "Nonbop", active: true },
+  { id: "pr3", name: "Sut 1L", price: 12_000, barcode: "2000003", stock: 60, category: "Sut mahsulotlari", active: true },
+  { id: "pr4", name: "Shakar 1kg", price: 13_000, barcode: "2000004", stock: 80, category: "Bakaleya", active: true },
+  { id: "pr5", name: "Tuxum (10 dona)", price: 16_000, barcode: "2000005", stock: 35, category: "Sut mahsulotlari", active: true },
+  { id: "pr6", name: "Guruch 1kg", price: 22_000, barcode: "2000006", stock: 40, category: "Bakaleya", active: true },
+  { id: "pr7", name: "Yog' 1L", price: 28_000, barcode: "2000007", stock: 0, category: "Bakaleya", active: false },
 ];
 
 export const employees: Employee[] = [
@@ -124,11 +126,11 @@ export const notifications = [
 ];
 
 export const topProducts = [
-  { name: "Kapuchino", value: 320 },
-  { name: "Latte", value: 280 },
-  { name: "Tiramisu", value: 190 },
-  { name: "Klub sendvich", value: 140 },
-  { name: "Fresh apelsin", value: 90 },
+  { name: "Sut 1L", value: 320 },
+  { name: "Non", value: 280 },
+  { name: "Guruch 1kg", value: 190 },
+  { name: "Shakar 1kg", value: 140 },
+  { name: "Olma", value: 90 },
 ];
 
 export const customerSegments = [

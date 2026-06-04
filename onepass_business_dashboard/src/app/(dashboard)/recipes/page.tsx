@@ -4,11 +4,32 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { NeuCard } from "@/components/ui/NeuCard";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { demoConfig } from "@/lib/business-context";
 import { recipes } from "@/lib/erp-mock";
 import { sum } from "@/lib/format";
-import { ChefHat, Plus } from "lucide-react";
+import { ChefHat, Lock, Plus } from "lucide-react";
 
 export default function RecipesPage() {
+  // Texnologik karta faqat "production" funksiyasi yoqilgan biznes turlari uchun
+  // (kafe/restoran/novvoyxona). Oziq-ovqat/kiyim kabi turlar uchun mavjud emas.
+  if (!demoConfig.features.production) {
+    return (
+      <>
+        <PageHeader title="Texnologik karta (kalkulyatsiya)" />
+        <NeuCard className="mx-auto max-w-lg text-center">
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white/5 text-muted">
+            <Lock size={26} />
+          </div>
+          <h2 className="mt-4 text-lg font-semibold">Bu biznes turi uchun mavjud emas</h2>
+          <p className="mt-2 text-sm text-muted">
+            Texnologik karta (retsept) faqat <b>kafe, restoran va novvoyxona</b> kabi ishlab chiqaruvchi
+            bizneslar uchun. Joriy biznes turi: <b className="text-gold">{demoConfig.label}</b>.
+          </p>
+        </NeuCard>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader

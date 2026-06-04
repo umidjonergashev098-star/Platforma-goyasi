@@ -28,12 +28,16 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
+import { demoConfig } from "@/lib/business-context";
+import type { BusinessFeatures } from "@/lib/inventory";
 
 interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
   badge?: string;
+  // Shu funksiya yoqilgan bo'lsagina ko'rsatiladi (biznes turiga qarab)
+  requiresFeature?: keyof BusinessFeatures;
 }
 interface NavSection {
   title?: string;
@@ -56,7 +60,7 @@ const SECTIONS: NavSection[] = [
       { href: "/inventory", label: "Ombor / Qoldiq", icon: Warehouse },
       { href: "/stocktake", label: "Inventarizatsiya", icon: ClipboardList },
       { href: "/procurement", label: "Xaridlar", icon: Truck },
-      { href: "/recipes", label: "Texnologik karta", icon: ChefHat },
+      { href: "/recipes", label: "Texnologik karta", icon: ChefHat, requiresFeature: "production" },
       { href: "/products", label: "Mahsulotlar", icon: Package },
     ],
   },
@@ -113,41 +117,48 @@ export function Sidebar() {
       </Link>
 
       <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4">
-        {SECTIONS.map((section, si) => (
-          <div key={si}>
-            {section.title && (
-              <div className="px-3 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted/70">
-                {section.title}
+        {SECTIONS.map((section, si) => {
+          // Biznes turiga mos kelmaydigan bo'limlarni yashiramiz
+          const items = section.items.filter(
+            (item) => !item.requiresFeature || demoConfig.features[item.requiresFeature],
+          );
+          if (items.length === 0) return null;
+          return (
+            <div key={si}>
+              {section.title && (
+                <div className="px-3 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted/70">
+                  {section.title}
+                </div>
+              )}
+              <div className="space-y-0.5">
+                {items.map((item) => {
+                  const active = pathname === item.href || pathname.startsWith(item.href + "/");
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={cn(
+                        "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition",
+                        active
+                          ? "gold-gradient font-semibold text-background shadow-gold"
+                          : "text-muted hover:bg-white/5 hover:text-white",
+                      )}
+                    >
+                      <Icon size={18} />
+                      <span className="flex-1">{item.label}</span>
+                      {item.badge && (
+                        <span className={cn("rounded px-1.5 py-0.5 text-[9px] font-bold", active ? "bg-background/20 text-background" : "bg-gold/20 text-gold")}>
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
               </div>
-            )}
-            <div className="space-y-0.5">
-              {section.items.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(item.href + "/");
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition",
-                      active
-                        ? "gold-gradient font-semibold text-background shadow-gold"
-                        : "text-muted hover:bg-white/5 hover:text-white",
-                    )}
-                  >
-                    <Icon size={18} />
-                    <span className="flex-1">{item.label}</span>
-                    {item.badge && (
-                      <span className={cn("rounded px-1.5 py-0.5 text-[9px] font-bold", active ? "bg-background/20 text-background" : "bg-gold/20 text-gold")}>
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </nav>
 
       <div className="border-t border-border px-4 py-3 text-[11px] text-muted">
