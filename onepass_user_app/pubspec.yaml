@@ -15,39 +15,38 @@ dependencies:
   # State management
   flutter_riverpod: ^2.5.1
 
-  # Navigation
+  # Navigatsiya
   go_router: ^14.2.0
 
-  # Networking
-  dio: ^5.4.3+1
-
-  # Local storage
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
-  flutter_secure_storage: ^9.2.1
-  shared_preferences: ^2.2.3
-
-  # UI / UX
+  # UI — diagrammalar va QR
   fl_chart: ^0.68.0
   qr_flutter: ^4.1.0
-  cached_network_image: ^3.3.1
-  shimmer: ^3.0.0
-  lottie: ^3.1.2
 
-  # Device features
-  geolocator: ^12.0.0
-  camera: ^0.11.0+2
-  image_picker: ^1.1.2
-  local_auth: ^2.2.0
+  # Tashqi havolalar (xarita, telefon)
   url_launcher: ^6.3.0
-  permission_handler: ^11.3.1
 
-  # Utils
-  intl: ^0.19.0
-
-  # Push (backend bosqichida qo'shiladi — Firebase konfiguratsiyasi bilan):
-  # firebase_core: ^3.1.0
+  # ─────────────────────────────────────────────────────────────
+  # Quyidagi paketlar BACKEND bosqichida qo'shiladi (hozir ishlatilmaydi).
+  # Ular native sozlamalar (minSdk, ruxsatlar, Firebase konfiguratsiya)
+  # talab qilgani uchun, demo build'ni soddalashtirish maqsadida vaqtincha o'chirilgan:
+  #
+  # dio: ^5.4.3+1                     # REST API (NestJS backend)
+  # hive: ^2.2.3                      # lokal saqlash
+  # hive_flutter: ^1.1.0
+  # flutter_secure_storage: ^9.2.1   # JWT xavfsiz saqlash
+  # shared_preferences: ^2.2.3
+  # geolocator: ^12.0.0              # GPS (QR geo-lock)
+  # camera: ^0.11.0+2                # QR skanerlash, avatar
+  # image_picker: ^1.1.2
+  # local_auth: ^2.2.0              # Face ID / Touch ID
+  # permission_handler: ^11.3.1
+  # cached_network_image: ^3.3.1
+  # shimmer: ^3.0.0
+  # lottie: ^3.1.2
+  # intl: ^0.19.0
+  # firebase_core: ^3.1.0           # Push (FCM)
   # firebase_messaging: ^15.0.0
+  # ─────────────────────────────────────────────────────────────
 
 dev_dependencies:
   flutter_test:

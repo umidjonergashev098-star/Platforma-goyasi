@@ -1,8 +1,8 @@
 name: OnePass User App — Build (APK + Web)
 
 # Ilovani avtomatik build qiladi:
-#  - Android APK  -> "Artifacts" bo'limidan yuklab telefonga o'rnatiladi
-#  - Web          -> GitHub Pages'ga joylanadi (brauzerda ochiladigan havola)
+#  - Android APK -> GitHub Release'ga joylanadi (to'g'ridan-to'g'ri yuklab oladigan ommaviy havola)
+#  - Web         -> GitHub Pages'ga joylanadi (brauzerda ochiladigan havola)
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -44,12 +44,30 @@ jobs:
       - name: APK build (release)
         run: flutter build apk --release
 
-      - name: APK ni artifact sifatida yuklash
+      - name: APK ni toza nom bilan nusxalash
+        run: cp build/app/outputs/flutter-apk/app-release.apk OnePass.apk
+
+      - name: APK ni artifact sifatida yuklash (zaxira)
         uses: actions/upload-artifact@v4
         with:
           name: onepass-android-apk
-          path: onepass_user_app/build/app/outputs/flutter-apk/app-release.apk
+          path: onepass_user_app/OnePass.apk
           if-no-files-found: error
+
+      - name: APK ni Release'ga joylash (to'g'ridan-to'g'ri yuklab olish havolasi)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: "OnePass APK — oxirgi versiya"
+          body: |
+            📱 OnePass foydalanuvchi ilovasi (Android).
+
+            Telefoningizdan o'rnatish uchun pastdagi **OnePass.apk** faylini yuklab oling va oching.
+            (Sozlamalarda "Noma'lum manbalardan o'rnatish"ga ruxsat berish kerak bo'lishi mumkin.)
+
+            Bu sahifa har yangi build'da avtomatik yangilanadi.
+          files: onepass_user_app/OnePass.apk
+          make_latest: true
 
   # ───────────────────────── Web (GitHub Pages) ─────────────────────────
   web:

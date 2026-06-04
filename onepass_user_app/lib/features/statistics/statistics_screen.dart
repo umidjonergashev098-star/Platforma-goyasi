@@ -143,7 +143,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           gridData: FlGridData(
             show: true,
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (double v) => const FlLine(color: AppColors.border, strokeWidth: 0.5),
+            getDrawingHorizontalLine: (double v) => FlLine(color: AppColors.border, strokeWidth: 0.5),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
