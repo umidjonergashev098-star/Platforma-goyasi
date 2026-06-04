@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: onepass_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: onepass
+      POSTGRES_PASSWORD: onepass
+      POSTGRES_DB: onepass
+    ports:
+      - "5432:5432"
+    volumes:
+      - onepass_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onepass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: onepass_api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgresql://onepass:onepass@db:5432/onepass?schema=public
+      JWT_ACCESS_SECRET: dev_access_secret_change_me
+      JWT_REFRESH_SECRET: dev_refresh_secret_change_me
+      JWT_ACCESS_TTL: 15m
+      JWT_REFRESH_TTL: 30d
+      OTP_DEV_MODE: "true"
+      OTP_DEV_CODE: "123456"
+      OTP_TTL_SECONDS: "90"
+      QR_TTL_SECONDS: "60"
+      QR_GEO_RADIUS_METERS: "100"
+      CORS_ORIGINS: "*"
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  onepass_pgdata:
