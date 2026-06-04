@@ -7,7 +7,7 @@ on:
   push:
     branches: [feature/user-mobile-app, main]
     paths:
-      - "onepass_business_dashboard/**"
+      - "BIZNES-DESKTOP/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch: {}
 
@@ -35,17 +35,17 @@ jobs:
           node-version: "20"
 
       - name: Paketlar
-        working-directory: onepass_business_dashboard
+        working-directory: BIZNES-DESKTOP
         run: npm install
 
       - name: Statik build (export, basePath=/OnePass)
-        working-directory: onepass_business_dashboard
+        working-directory: BIZNES-DESKTOP
         run: npm run build
         env:
           PAGES_BUILD: "true"
 
       - name: Jekyll'ni o'chirish (_next papkasi uchun)
-        working-directory: onepass_business_dashboard
+        working-directory: BIZNES-DESKTOP
         run: touch out/.nojekyll
 
       - name: Pages sozlash
@@ -56,7 +56,7 @@ jobs:
       - name: Artifactni yuklash
         uses: actions/upload-pages-artifact@v3
         with:
-          path: onepass_business_dashboard/out
+          path: BIZNES-DESKTOP/out
 
       - name: GitHub Pages'ga deploy
         id: deployment

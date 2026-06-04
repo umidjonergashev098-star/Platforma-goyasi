@@ -6,7 +6,7 @@ on:
   push:
     branches: [feature/business-dashboard, feature/user-mobile-app, main]
     paths:
-      - "onepass_business_dashboard/**"
+      - "BIZNES-DESKTOP/**"
       - ".github/workflows/dashboard.yml"
   workflow_dispatch: {}
 
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: onepass_business_dashboard
+        working-directory: BIZNES-DESKTOP
     steps:
       - uses: actions/checkout@v4
 

@@ -8,7 +8,7 @@ on:
   push:
     branches: [feature/user-mobile-app, main]
     paths:
-      - "onepass_user_app/**"
+      - "FOYDALANUVCHI-ILOVASI/**"
       - ".github/workflows/build.yml"
   workflow_dispatch: {}
 
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: onepass_user_app
+        working-directory: FOYDALANUVCHI-ILOVASI
     steps:
       - uses: actions/checkout@v4
 
@@ -51,7 +51,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: onepass-android-apk
-          path: onepass_user_app/OnePass.apk
+          path: FOYDALANUVCHI-ILOVASI/OnePass.apk
           if-no-files-found: error
 
       - name: APK ni Release'ga joylash (to'g'ridan-to'g'ri yuklab olish havolasi)
@@ -64,5 +64,5 @@ jobs:
 
             Telefoningizdan o'rnatish uchun pastdagi **OnePass.apk** faylini yuklab oling va oching.
             (Sozlamalarda "Noma'lum manbalardan o'rnatish"ga ruxsat berish kerak bo'lishi mumkin.)
-          files: onepass_user_app/OnePass.apk
+          files: FOYDALANUVCHI-ILOVASI/OnePass.apk
           make_latest: true

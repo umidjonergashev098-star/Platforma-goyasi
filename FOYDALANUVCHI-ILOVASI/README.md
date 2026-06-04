@@ -79,7 +79,7 @@ lib/
 Loyiha papkasida quyidagini bajaring (mavjud `lib/` va `pubspec.yaml` saqlanadi):
 
 ```bash
-cd onepass_user_app
+cd FOYDALANUVCHI-ILOVASI
 flutter create . --org uz.onepass --project-name onepass_user_app
 ```
 

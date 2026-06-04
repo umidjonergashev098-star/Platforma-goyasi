@@ -21,7 +21,7 @@ OnePass Nasib platformasining **biznes egasi uchun web boshqaruv paneli**. Marka
 ## 🚀 Ishga tushirish
 
 ```bash
-cd onepass_business_dashboard
+cd BIZNES-DESKTOP
 npm install
 npm run dev
 # http://localhost:3000
