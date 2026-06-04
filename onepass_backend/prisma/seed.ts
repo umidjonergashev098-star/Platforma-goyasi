@@ -1,11 +1,14 @@
 /* eslint-disable no-console */
 import {
   BusinessRole,
+  BusinessType,
   NotificationType,
   PaymentType,
   PlanType,
   PrismaClient,
+  ProductUnit,
   PromotionType,
+  StockMovementType,
   SubscriptionPaymentMethod,
   UserRole,
 } from '@prisma/client';
@@ -156,11 +159,19 @@ async function main(): Promise<void> {
   ];
 
   const businessIdByKey = new Map<string, string>();
+  const typeBySlug: Record<string, BusinessType> = {
+    cafe: BusinessType.CAFE_RESTAURANT,
+    beauty: BusinessType.SERVICE,
+    fitness: BusinessType.SERVICE,
+    health: BusinessType.PHARMACY,
+    shop: BusinessType.GENERAL,
+  };
   for (const b of businesses) {
     const created = await prisma.business.create({
       data: {
         name: b.name,
         categoryId: categoryIdBySlug.get(b.categorySlug)!,
+        type: typeBySlug[b.categorySlug] ?? BusinessType.GENERAL,
         imageColor: b.imageColor,
         rating: b.rating,
         reviewCount: b.reviewCount,
@@ -195,26 +206,64 @@ async function main(): Promise<void> {
   const moccoId = businessIdByKey.get('b1')!;
   await prisma.business.update({ where: { id: moccoId }, data: { ownerId: owner.id } });
 
-  // Mahsulotlar
-  const moccoProducts = [
-    { name: 'Kapuchino', price: 28000, barcode: '4780001', stock: 999, category: 'Ichimliklar' },
-    { name: 'Latte', price: 30000, barcode: '4780002', stock: 999, category: 'Ichimliklar' },
-    { name: 'Tiramisu', price: 42000, barcode: '4780003', stock: 24, category: 'Shirinliklar' },
-    { name: 'Klub sendvich', price: 55000, barcode: '4780004', stock: 18, category: 'Taomlar' },
-    { name: 'Fresh apelsin', price: 35000, barcode: '4780005', stock: 0, category: 'Ichimliklar' },
+  // Mahsulotlar (cafe — porsiya/dona/kg)
+  const moccoProducts: {
+    name: string;
+    price: number;
+    cost: number;
+    unit: ProductUnit;
+    barcode: string;
+    stock: number;
+    min: number;
+    category: string;
+  }[] = [
+    { name: 'Kapuchino', price: 28000, cost: 12000, unit: ProductUnit.PORTION, barcode: '4780001', stock: 999, min: 0, category: 'Ichimliklar' },
+    { name: 'Latte', price: 30000, cost: 13000, unit: ProductUnit.PORTION, barcode: '4780002', stock: 999, min: 0, category: 'Ichimliklar' },
+    { name: 'Tiramisu', price: 42000, cost: 22000, unit: ProductUnit.PIECE, barcode: '4780003', stock: 24, min: 5, category: 'Shirinliklar' },
+    { name: 'Klub sendvich', price: 55000, cost: 30000, unit: ProductUnit.PIECE, barcode: '4780004', stock: 18, min: 5, category: 'Taomlar' },
+    { name: "Qahva doni (ombor)", price: 0, cost: 90000, unit: ProductUnit.KG, barcode: '4780006', stock: 12.5, min: 3, category: 'Xomashyo' },
   ];
+  const moccoProductIds: string[] = [];
   for (const p of moccoProducts) {
-    await prisma.product.create({
+    const created = await prisma.product.create({
       data: {
         businessId: moccoId,
         nameUz: p.name,
         price: p.price,
+        costPrice: p.cost,
+        unit: p.unit,
         barcode: p.barcode,
         stock: p.stock,
+        minStock: p.min,
         category: p.category,
       },
     });
+    moccoProductIds.push(created.id);
   }
+
+  // Yetkazib beruvchi + prixod (kirim) harakatlari
+  const moccoSupplier = await prisma.supplier.create({
+    data: { businessId: moccoId, name: 'Coffee Import LLC', phone: '+998901002030' },
+  });
+  await prisma.stockMovement.create({
+    data: {
+      businessId: moccoId,
+      productId: moccoProductIds[4],
+      type: StockMovementType.RECEIVING,
+      qty: 15,
+      costPrice: 90000,
+      supplierId: moccoSupplier.id,
+    },
+  });
+  await prisma.stockMovement.create({
+    data: {
+      businessId: moccoId,
+      productId: moccoProductIds[2],
+      type: StockMovementType.WRITEOFF,
+      qty: -2,
+      reason: 'Muddati o\'tgan',
+    },
+  });
 
   // Xodimlar (business_users)
   const staff = [
@@ -371,6 +420,128 @@ async function main(): Promise<void> {
     await prisma.notification.create({ data: { userId: user.id, ...n } });
   }
   console.log(`✅ demo foydalanuvchi: +998901234567 (OTP dev kod: 123456)`);
+
+  // ───────────── Boshqa biznes turlari: oziq-ovqat va kiyim ─────────────
+  async function createTypedBusiness(opts: {
+    name: string;
+    type: BusinessType;
+    categorySlug: string;
+    ownerPhone: string;
+    ownerName: string;
+    lat: number;
+    lng: number;
+    address: string;
+    discount: number;
+    imageColor: number;
+    supplier: string;
+    products: {
+      name: string;
+      price: number;
+      cost: number;
+      unit: ProductUnit;
+      stock: number;
+      min: number;
+      barcode?: string;
+      sku?: string;
+      size?: string;
+      color?: string;
+      category: string;
+    }[];
+  }) {
+    const bizOwner = await prisma.user.upsert({
+      where: { phone: opts.ownerPhone },
+      create: { phone: opts.ownerPhone, name: opts.ownerName, role: UserRole.BUSINESS_OWNER, verified: true },
+      update: { role: UserRole.BUSINESS_OWNER, name: opts.ownerName },
+    });
+    const biz = await prisma.business.create({
+      data: {
+        name: opts.name,
+        type: opts.type,
+        categoryId: categoryIdBySlug.get(opts.categorySlug)!,
+        ownerId: bizOwner.id,
+        discountPercent: opts.discount,
+        imageColor: opts.imageColor,
+        lat: opts.lat,
+        lng: opts.lng,
+        address: opts.address,
+        rating: 4.5,
+        verified: true,
+        status: 'ACTIVE',
+      },
+    });
+    const sup = await prisma.supplier.create({
+      data: { businessId: biz.id, name: opts.supplier },
+    });
+    for (const p of opts.products) {
+      const created = await prisma.product.create({
+        data: {
+          businessId: biz.id,
+          nameUz: p.name,
+          price: p.price,
+          costPrice: p.cost,
+          unit: p.unit,
+          stock: p.stock,
+          minStock: p.min,
+          barcode: p.barcode,
+          sku: p.sku,
+          size: p.size,
+          color: p.color,
+          category: p.category,
+        },
+      });
+      await prisma.stockMovement.create({
+        data: {
+          businessId: biz.id,
+          productId: created.id,
+          type: StockMovementType.RECEIVING,
+          qty: p.stock,
+          costPrice: p.cost,
+          supplierId: sup.id,
+        },
+      });
+    }
+  }
+
+  await createTypedBusiness({
+    name: 'Oila Market',
+    type: BusinessType.GROCERY,
+    categorySlug: 'shop',
+    ownerPhone: '+998901112255',
+    ownerName: 'Oybek',
+    lat: 41.31,
+    lng: 69.25,
+    address: 'Toshkent sh., Chilonzor',
+    discount: 10,
+    imageColor: 0xff2e7d32,
+    supplier: 'Oziq-ovqat Baza',
+    products: [
+      { name: 'Olma', price: 18000, cost: 12000, unit: ProductUnit.KG, stock: 45.5, min: 10, barcode: '2000001', category: 'Mevalar' },
+      { name: 'Non', price: 4000, cost: 2500, unit: ProductUnit.PIECE, stock: 120, min: 20, barcode: '2000002', category: 'Nonbop' },
+      { name: 'Sut 1L', price: 12000, cost: 9000, unit: ProductUnit.LITER, stock: 60, min: 15, barcode: '2000003', category: 'Sut mahsulotlari' },
+      { name: 'Shakar', price: 13000, cost: 10000, unit: ProductUnit.KG, stock: 80, min: 20, barcode: '2000004', category: 'Bakaleya' },
+      { name: 'Tuxum (10 dona)', price: 16000, cost: 12000, unit: ProductUnit.PACK, stock: 35, min: 10, barcode: '2000005', category: 'Sut mahsulotlari' },
+    ],
+  });
+
+  await createTypedBusiness({
+    name: 'ModaStyle',
+    type: BusinessType.CLOTHING,
+    categorySlug: 'other',
+    ownerPhone: '+998901112266',
+    ownerName: 'Madina',
+    lat: 41.33,
+    lng: 69.28,
+    address: 'Toshkent sh., Yunusobod',
+    discount: 15,
+    imageColor: 0xff6a1b9a,
+    supplier: 'Textile Group',
+    products: [
+      { name: "Ko'ylak", price: 220000, cost: 140000, unit: ProductUnit.PIECE, stock: 12, min: 3, sku: 'KYL-M-BLK', size: 'M', color: 'Qora', category: 'Erkaklar' },
+      { name: 'Shim', price: 280000, cost: 180000, unit: ProductUnit.PIECE, stock: 8, min: 2, sku: 'SHM-32-BLU', size: '32', color: "Ko'k", category: 'Erkaklar' },
+      { name: 'Futbolka', price: 120000, cost: 70000, unit: ProductUnit.PIECE, stock: 25, min: 5, sku: 'FTB-L-WHT', size: 'L', color: 'Oq', category: 'Ayollar' },
+    ],
+  });
+  console.log('✅ Oila Market (oziq-ovqat, +998901112255) va ModaStyle (kiyim, +998901112266)');
 
   console.log('🌱 Seed tugadi!');
 }

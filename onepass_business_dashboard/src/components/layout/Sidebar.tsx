@@ -10,6 +10,7 @@ import {
   Settings,
   UserCog,
   Users,
+  Warehouse,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,6 +18,7 @@ import { usePathname } from "next/navigation";
 const NAV = [
   { href: "/dashboard", label: "Asosiy", icon: LayoutDashboard },
   { href: "/customers", label: "Mijozlar", icon: Users },
+  { href: "/inventory", label: "Ombor", icon: Warehouse },
   { href: "/promotions", label: "Aksiyalar", icon: Megaphone },
   { href: "/products", label: "Mahsulotlar", icon: Package },
   { href: "/employees", label: "Xodimlar", icon: UserCog },

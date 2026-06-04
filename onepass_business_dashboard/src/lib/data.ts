@@ -74,8 +74,19 @@ export const businessApi = {
   statistics: () => api.get<Statistics>("/business-admin/statistics"),
 
   products: () => api.get<Product[]>("/business-admin/products"),
-  createProduct: (body: { name: string; price: number; category?: string; barcode?: string; stock?: number }) =>
-    api.post<{ success: boolean; id: string }>("/business-admin/products", body),
+  createProduct: (body: {
+    name: string;
+    price: number;
+    costPrice?: number;
+    unit?: string;
+    category?: string;
+    barcode?: string;
+    sku?: string;
+    size?: string;
+    color?: string;
+    stock?: number;
+    minStock?: number;
+  }) => api.post<{ success: boolean; id: string }>("/business-admin/products", body),
   deleteProduct: (id: string) => api.del<{ success: boolean }>(`/business-admin/products/${id}`),
 
   employees: () => api.get<Employee[]>("/business-admin/employees"),

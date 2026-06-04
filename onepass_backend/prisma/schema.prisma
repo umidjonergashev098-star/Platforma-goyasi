@@ -97,6 +97,37 @@ enum NotificationType {
   SYSTEM
 }
 
+// Biznes turi — har biriga moslashtirilgan funksiyalar/birliklar beriladi
+enum BusinessType {
+  GROCERY         // oziq-ovqat do'koni
+  CAFE_RESTAURANT // kafe / restoran
+  CLOTHING        // kiyim-kechak
+  PHARMACY        // dorixona
+  SERVICE         // salon / fitnes / xizmat
+  GENERAL         // umumiy
+}
+
+// O'lchov birliklari
+enum ProductUnit {
+  PIECE   // dona
+  KG      // kilogramm
+  GRAM    // gramm
+  LITER   // litr
+  PACK    // pachka / upakovka
+  METER   // metr
+  PORTION // porsiya (oshxona)
+}
+
+// Ombor harakati turi (1C/Linko uslubida)
+enum StockMovementType {
+  RECEIVING  // prixod (kirim)
+  SALE       // sotuv (chiqim)
+  WRITEOFF   // spisaniye (hisobdan chiqarish)
+  ADJUSTMENT // inventarizatsiya korrektirovkasi
+  TRANSFER   // filiallar orasida ko'chirish
+  PRODUCTION // razdelka / ishlab chiqarish natijasi
+}
+
 // ───────────────────────── Modellar ─────────────────────────
 
 model User {
@@ -171,6 +202,7 @@ model Business {
   phone           String?
   imageColor      Int            @default(0) @map("image_color") // demo rang (assetsiz)
   imageUrl        String?        @map("image_url")
+  type            BusinessType   @default(GENERAL)
   rating          Float          @default(0)
   reviewCount     Int            @default(0) @map("review_count")
   discountPercent Int            @default(0) @map("discount_percent")
@@ -191,6 +223,8 @@ model Business {
   stories     Story[]
   reviews     Review[]
   favorites   Favorite[]
+  suppliers      Supplier[]
+  stockMovements StockMovement[]
 
   @@index([categoryId])
   @@map("businesses")
@@ -215,20 +249,27 @@ model BusinessUser {
 }
 
 model Product {
-  id         String   @id @default(uuid())
-  businessId String   @map("business_id")
-  nameUz     String   @map("name_uz")
-  nameRu     String?  @map("name_ru")
-  nameEn     String?  @map("name_en")
-  price      Int      @default(0) // so'mda
+  id         String      @id @default(uuid())
+  businessId String      @map("business_id")
+  nameUz     String      @map("name_uz")
+  nameRu     String?     @map("name_ru")
+  nameEn     String?     @map("name_en")
+  price      Int         @default(0) // sotuv narxi (so'm)
+  costPrice  Int         @default(0) @map("cost_price") // tannarx (so'm)
+  unit       ProductUnit @default(PIECE)
   barcode    String?
-  linkoCode  String?  @map("linko_code")
+  sku        String?     // artikul
+  linkoCode  String?     @map("linko_code")
   category   String?
-  stock      Int      @default(0)
-  isActive   Boolean  @default(true) @map("is_active")
-  createdAt  DateTime @default(now()) @map("created_at")
+  size       String?     // kiyim-kechak uchun
+  color      String?     // kiyim-kechak uchun
+  stock      Float       @default(0) // qoldiq (kg uchun kasrli bo'lishi mumkin)
+  minStock   Float       @default(0) @map("min_stock") // minimal qoldiq (ogohlantirish)
+  isActive   Boolean     @default(true) @map("is_active")
+  createdAt  DateTime    @default(now()) @map("created_at")
 
-  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  business  Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  movements StockMovement[]
 
   @@index([businessId])
   @@map("products")
@@ -442,4 +483,45 @@ model DeletedRecord {
   permanentAt DateTime @map("permanent_at")
 
   @@map("deleted_records")
+}
+
+
+// ───────────────────────── Ombor (Inventory) ─────────────────────────
+
+// Yetkazib beruvchi (prixod uchun)
+model Supplier {
+  id         String   @id @default(uuid())
+  businessId String   @map("business_id")
+  name       String
+  phone      String?
+  note       String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  business  Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  movements StockMovement[]
+
+  @@index([businessId])
+  @@map("suppliers")
+}
+
+// Ombor harakati: prixod, sotuv, spisaniye, korrektirovka, ko'chirish, razdelka
+model StockMovement {
+  id          String            @id @default(uuid())
+  businessId  String            @map("business_id")
+  productId   String            @map("product_id")
+  type        StockMovementType
+  qty         Float // musbat = kirim, manfiy = chiqim
+  costPrice   Int               @default(0) @map("cost_price") // prixodda tannarx
+  reason      String? // spisaniye/korrektirovka sababi
+  supplierId  String?           @map("supplier_id")
+  createdById String?           @map("created_by")
+  createdAt   DateTime          @default(now()) @map("created_at")
+
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  product  Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  supplier Supplier? @relation(fields: [supplierId], references: [id])
+
+  @@index([businessId])
+  @@index([productId])
+  @@map("stock_movements")
 }
