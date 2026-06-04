@@ -6,6 +6,14 @@ export type BusinessTypeCode =
   | "CAFE_RESTAURANT"
   | "CLOTHING"
   | "PHARMACY"
+  | "ELECTRONICS"
+  | "BEAUTY"
+  | "FITNESS"
+  | "BAKERY"
+  | "AUTO"
+  | "HOTEL"
+  | "EDUCATION"
+  | "ENTERTAINMENT"
   | "SERVICE"
   | "GENERAL";
 
@@ -17,6 +25,8 @@ export interface BusinessFeatures {
   expiry: boolean;
   sizeColor: boolean;
   production: boolean;
+  booking: boolean;
+  warranty: boolean;
 }
 
 export interface BusinessConfig {
@@ -24,6 +34,7 @@ export interface BusinessConfig {
   label: string;
   units: ProductUnit[];
   features: BusinessFeatures;
+  catalogTerm: string;
 }
 
 export interface StockItem {
@@ -99,21 +110,39 @@ export function getBusinessConfigClient(type: BusinessTypeCode): BusinessConfig 
     expiry: false,
     sizeColor: false,
     production: false,
+    booking: false,
+    warranty: false,
     ...o,
   });
   switch (type) {
     case "GROCERY":
-      return { type, label: "Oziq-ovqat do'koni", units: ["PIECE", "KG", "GRAM", "PACK", "LITER"], features: f({ receiving: true, writeoff: true, weight: true, barcode: true, expiry: true }) };
+      return { type, label: "Oziq-ovqat do'koni", units: ["PIECE", "KG", "GRAM", "PACK", "LITER"], features: f({ receiving: true, writeoff: true, weight: true, barcode: true, expiry: true }), catalogTerm: "Mahsulot" };
+    case "BAKERY":
+      return { type, label: "Novvoyxona / Qandolat", units: ["PIECE", "KG", "GRAM", "PACK"], features: f({ receiving: true, writeoff: true, weight: true, expiry: true, production: true }), catalogTerm: "Mahsulot" };
     case "CAFE_RESTAURANT":
-      return { type, label: "Kafe / Restoran", units: ["PORTION", "PIECE", "KG", "LITER"], features: f({ receiving: true, writeoff: true, weight: true, expiry: true, production: true }) };
+      return { type, label: "Kafe / Restoran", units: ["PORTION", "PIECE", "KG", "LITER"], features: f({ receiving: true, writeoff: true, weight: true, expiry: true, production: true, booking: true }), catalogTerm: "Taom" };
     case "CLOTHING":
-      return { type, label: "Kiyim-kechak do'koni", units: ["PIECE"], features: f({ receiving: true, writeoff: true, barcode: true, sizeColor: true }) };
+      return { type, label: "Kiyim-kechak do'koni", units: ["PIECE"], features: f({ receiving: true, writeoff: true, barcode: true, sizeColor: true }), catalogTerm: "Mahsulot" };
     case "PHARMACY":
-      return { type, label: "Dorixona", units: ["PIECE", "PACK"], features: f({ receiving: true, writeoff: true, barcode: true, expiry: true }) };
+      return { type, label: "Dorixona", units: ["PIECE", "PACK"], features: f({ receiving: true, writeoff: true, barcode: true, expiry: true }), catalogTerm: "Dori" };
+    case "ELECTRONICS":
+      return { type, label: "Elektronika / Texnika", units: ["PIECE"], features: f({ receiving: true, writeoff: true, barcode: true, warranty: true }), catalogTerm: "Mahsulot" };
+    case "AUTO":
+      return { type, label: "Avto ehtiyot qism / xizmat", units: ["PIECE", "LITER"], features: f({ receiving: true, writeoff: true, barcode: true, warranty: true, booking: true }), catalogTerm: "Mahsulot / Xizmat" };
+    case "BEAUTY":
+      return { type, label: "Go'zallik / Salon", units: ["PIECE", "PORTION"], features: f({ booking: true, writeoff: true }), catalogTerm: "Xizmat" };
+    case "FITNESS":
+      return { type, label: "Fitnes / Sport", units: ["PIECE", "PORTION"], features: f({ booking: true }), catalogTerm: "Abonement / Xizmat" };
+    case "HOTEL":
+      return { type, label: "Mehmonxona", units: ["PIECE"], features: f({ booking: true }), catalogTerm: "Xona / Xizmat" };
+    case "EDUCATION":
+      return { type, label: "Ta'lim / Kurs", units: ["PIECE"], features: f({ booking: true }), catalogTerm: "Kurs" };
+    case "ENTERTAINMENT":
+      return { type, label: "Ko'ngilochar", units: ["PIECE"], features: f({ booking: true }), catalogTerm: "Xizmat / Chipta" };
     case "SERVICE":
-      return { type, label: "Xizmat / Salon", units: ["PIECE", "PORTION"], features: f({}) };
+      return { type, label: "Xizmat", units: ["PIECE", "PORTION"], features: f({ booking: true }), catalogTerm: "Xizmat" };
     default:
-      return { type: "GENERAL", label: "Umumiy", units: ["PIECE", "KG", "PACK"], features: f({ receiving: true, writeoff: true, weight: true, barcode: true }) };
+      return { type: "GENERAL", label: "Universal", units: ["PIECE", "KG", "PACK", "LITER", "PORTION"], features: f({ receiving: true, writeoff: true, weight: true, barcode: true }), catalogTerm: "Mahsulot / Xizmat" };
   }
 }
 

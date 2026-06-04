@@ -97,14 +97,23 @@ enum NotificationType {
   SYSTEM
 }
 
-// Biznes turi — har biriga moslashtirilgan funksiyalar/birliklar beriladi
+// Biznes turi — har biriga moslashtirilgan funksiyalar/birliklar beriladi.
+// Ro'yxat universal: yangi turlar qo'shilishi mumkin, GENERAL esa moslashuvchan zaxira.
 enum BusinessType {
   GROCERY         // oziq-ovqat do'koni
   CAFE_RESTAURANT // kafe / restoran
   CLOTHING        // kiyim-kechak
   PHARMACY        // dorixona
-  SERVICE         // salon / fitnes / xizmat
-  GENERAL         // umumiy
+  ELECTRONICS     // elektronika / texnika
+  BEAUTY          // go'zallik / salon
+  FITNESS         // fitnes / sport
+  BAKERY          // novvoyxona / qandolat
+  AUTO            // avto ehtiyot qism / xizmat
+  HOTEL           // mehmonxona
+  EDUCATION       // ta'lim / kurs
+  ENTERTAINMENT   // ko'ngilochar
+  SERVICE         // umumiy xizmat
+  GENERAL         // universal (moslashuvchan)
 }
 
 // O'lchov birliklari
@@ -126,6 +135,29 @@ enum StockMovementType {
   ADJUSTMENT // inventarizatsiya korrektirovkasi
   TRANSFER   // filiallar orasida ko'chirish
   PRODUCTION // razdelka / ishlab chiqarish natijasi
+}
+
+// Ball harakati turi (gamifikatsiya / nakopitel)
+enum PointsTxType {
+  EARN_CASHBACK // xariddan keshbek (nakopitel)
+  EARN_KPI      // faollik (tashrif, sharh, storis...)
+  EARN_CONTEST  // konkurs yutug'i
+  REDEEM        // sovg'aga almashtirish
+  ADJUST        // qo'lda korrektirovka
+}
+
+// Mukofot turi
+enum RewardType {
+  DISCOUNT      // chegirma kupon
+  FREE_ITEM     // bepul mahsulot/xizmat
+  TIER_UPGRADE  // tarif yuksaltirish
+  CASH          // pul ekvivalenti
+}
+
+enum ContestStatus {
+  DRAFT
+  ACTIVE
+  ENDED
 }
 
 // ───────────────────────── Modellar ─────────────────────────
