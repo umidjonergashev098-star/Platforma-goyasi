@@ -1,0 +1,63 @@
+name: OnePass Business Dashboard — GitHub Pages
+
+# Biznes Dashboard + POS'ni statik sayt sifatida GitHub Pages'ga joylaydi.
+# Demo (mock) rejimda ishlaydi — backend shart emas, bosib ko'rish uchun.
+
+on:
+  push:
+    branches: [feature/user-mobile-app, main]
+    paths:
+      - "onepass_business_dashboard/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    name: Build & Deploy (Pages)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Paketlar
+        working-directory: onepass_business_dashboard
+        run: npm install
+
+      - name: Statik build (export, basePath=/OnePass)
+        working-directory: onepass_business_dashboard
+        run: npm run build
+        env:
+          PAGES_BUILD: "true"
+
+      - name: Jekyll'ni o'chirish (_next papkasi uchun)
+        working-directory: onepass_business_dashboard
+        run: touch out/.nojekyll
+
+      - name: Pages sozlash
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Artifactni yuklash
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: onepass_business_dashboard/out
+
+      - name: GitHub Pages'ga deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
