@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #1a1a1a;
+  color: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Neumorphism scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+::-webkit-scrollbar-thumb {
+  background: #353535;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #454545;
+}
+
+@layer components {
+  .neu-card {
+    @apply bg-card rounded-2xl shadow-neu;
+  }
+  .gold-gradient {
+    background: linear-gradient(135deg, #e2c06a 0%, #c9a84c 55%, #a9883a 100%);
+  }
+}

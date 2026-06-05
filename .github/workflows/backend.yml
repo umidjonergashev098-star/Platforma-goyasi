@@ -1,0 +1,34 @@
+name: OnePass Backend — Build & Typecheck
+
+# Backend kodi kompilyatsiya bo'lishini (TypeScript xatosi yo'qligini) tekshiradi.
+
+on:
+  push:
+    branches: [feature/backend, feature/user-mobile-app, main]
+    paths:
+      - "onepass_backend/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    name: NestJS build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: onepass_backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Paketlar
+        run: npm install
+
+      - name: Prisma client generatsiya
+        run: npx prisma generate
+
+      - name: Build (tsc)
+        run: npm run build
