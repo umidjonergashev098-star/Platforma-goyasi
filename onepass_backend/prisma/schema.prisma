@@ -1,0 +1,559 @@
+// OnePass Nasib — markaziy ma'lumotlar bazasi sxemasi
+// Barcha platforma modullari (User App, Business, POS, Marketing, Finance, Call Center, Super Admin)
+// shu bitta bazaga ulanadi. Boshidagi TZ (database_schema) asosida.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────── ENUM'lar ─────────────────────────
+
+enum Lang {
+  UZ_LATN @map("uz-latn")
+  UZ_CYRL @map("uz-cyrl")
+  RU      @map("ru")
+  EN      @map("en")
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+  PENDING
+}
+
+// Platforma darajasidagi rol (RBAC — 8 modul uchun)
+enum UserRole {
+  USER
+  BUSINESS_OWNER
+  CASHIER
+  MANAGER
+  ACCOUNTANT
+  MARKETING
+  FINANCE
+  CALL_CENTER
+  SUPER_ADMIN
+}
+
+// Biznes ichidagi xodim roli
+enum BusinessRole {
+  OWNER
+  MANAGER
+  CASHIER
+  ACCOUNTANT
+  PRICER
+}
+
+enum BusinessStatus {
+  PENDING
+  ACTIVE
+  BLOCKED
+}
+
+enum PaymentType {
+  CASH
+  CARD
+  QR
+}
+
+enum SubscriptionPaymentMethod {
+  PAYME
+  CLICK
+  UZUM
+  TRIAL
+}
+
+enum PlanType {
+  STANDARD
+  PREMIUM
+  VIP
+  EXCLUSIVE
+}
+
+enum PromotionType {
+  DISCOUNT
+  GIFT
+  CASHBACK
+  BONUS
+}
+
+enum PromotionStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  ENDED
+}
+
+enum NotificationType {
+  PROMO
+  SUBSCRIPTION
+  NEWS
+  FRIEND
+  REVIEW
+  SYSTEM
+}
+
+// Biznes turi — har biriga moslashtirilgan funksiyalar/birliklar beriladi.
+// Ro'yxat universal: yangi turlar qo'shilishi mumkin, GENERAL esa moslashuvchan zaxira.
+enum BusinessType {
+  GROCERY         // oziq-ovqat do'koni
+  CAFE_RESTAURANT // kafe / restoran
+  CLOTHING        // kiyim-kechak
+  PHARMACY        // dorixona
+  ELECTRONICS     // elektronika / texnika
+  BEAUTY          // go'zallik / salon
+  FITNESS         // fitnes / sport
+  BAKERY          // novvoyxona / qandolat
+  AUTO            // avto ehtiyot qism / xizmat
+  HOTEL           // mehmonxona
+  EDUCATION       // ta'lim / kurs
+  ENTERTAINMENT   // ko'ngilochar
+  SERVICE         // umumiy xizmat
+  GENERAL         // universal (moslashuvchan)
+}
+
+// O'lchov birliklari
+enum ProductUnit {
+  PIECE   // dona
+  KG      // kilogramm
+  GRAM    // gramm
+  LITER   // litr
+  PACK    // pachka / upakovka
+  METER   // metr
+  PORTION // porsiya (oshxona)
+}
+
+// Ombor harakati turi (1C/Linko uslubida)
+enum StockMovementType {
+  RECEIVING  // prixod (kirim)
+  SALE       // sotuv (chiqim)
+  WRITEOFF   // spisaniye (hisobdan chiqarish)
+  ADJUSTMENT // inventarizatsiya korrektirovkasi
+  TRANSFER   // filiallar orasida ko'chirish
+  PRODUCTION // razdelka / ishlab chiqarish natijasi
+}
+
+// Ball harakati turi (gamifikatsiya / nakopitel)
+enum PointsTxType {
+  EARN_CASHBACK // xariddan keshbek (nakopitel)
+  EARN_KPI      // faollik (tashrif, sharh, storis...)
+  EARN_CONTEST  // konkurs yutug'i
+  REDEEM        // sovg'aga almashtirish
+  ADJUST        // qo'lda korrektirovka
+}
+
+// Mukofot turi
+enum RewardType {
+  DISCOUNT      // chegirma kupon
+  FREE_ITEM     // bepul mahsulot/xizmat
+  TIER_UPGRADE  // tarif yuksaltirish
+  CASH          // pul ekvivalenti
+}
+
+enum ContestStatus {
+  DRAFT
+  ACTIVE
+  ENDED
+}
+
+// ───────────────────────── Modellar ─────────────────────────
+
+model User {
+  id        String     @id @default(uuid())
+  phone     String     @unique
+  name      String?
+  surname   String?
+  email     String?
+  photoUrl  String?    @map("photo_url")
+  lang      Lang       @default(UZ_LATN)
+  pinHash   String?    @map("pin_hash")
+  deviceId  String?    @map("device_id")
+  role      UserRole   @default(USER)
+  status    UserStatus @default(ACTIVE)
+  verified  Boolean    @default(false)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  ownedBusinesses     Business[]      @relation("BusinessOwner")
+  businessMemberships BusinessUser[]  @relation("MemberUser")
+  createdMemberships  BusinessUser[]  @relation("MemberCreatedBy")
+  transactions        Transaction[]   @relation("TxUser")
+  cashierTransactions Transaction[]   @relation("TxCashier")
+  qrSessions          QrSession[]
+  subscriptions       Subscription[]
+  reviews             Review[]
+  stories             Story[]
+  notifications       Notification[]
+  favorites           Favorite[]
+  refreshTokens       RefreshToken[]
+  approvedPromotions  Promotion[]     @relation("PromotionApprover")
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  tokenHash String   @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Category {
+  id         String     @id @default(uuid())
+  slug       String     @unique
+  nameUz     String     @map("name_uz")
+  nameRu     String     @map("name_ru")
+  nameEn     String     @map("name_en")
+  icon       String?
+  sortOrder  Int        @default(0) @map("sort_order")
+  businesses Business[]
+
+  @@map("categories")
+}
+
+model Business {
+  id              String         @id @default(uuid())
+  ownerId         String?        @map("owner_id")
+  name            String
+  categoryId      String         @map("category_id")
+  description     String?
+  lat             Float          @default(0)
+  lng             Float          @default(0)
+  address         String?
+  phone           String?
+  imageColor      Int            @default(0) @map("image_color") // demo rang (assetsiz)
+  imageUrl        String?        @map("image_url")
+  type            BusinessType   @default(GENERAL)
+  rating          Float          @default(0)
+  reviewCount     Int            @default(0) @map("review_count")
+  discountPercent Int            @default(0) @map("discount_percent")
+  workingHours    Json?          @map("working_hours") // { "mon": "09:00-23:00", ... }
+  verified        Boolean        @default(false)
+  isNew           Boolean        @default(false) @map("is_new")
+  status          BusinessStatus @default(PENDING)
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  owner       User?          @relation("BusinessOwner", fields: [ownerId], references: [id])
+  category    Category       @relation(fields: [categoryId], references: [id])
+  members     BusinessUser[]
+  products    Product[]
+  transactions Transaction[]
+  qrSessions  QrSession[]
+  promotions  Promotion[]
+  stories     Story[]
+  reviews     Review[]
+  favorites   Favorite[]
+  suppliers      Supplier[]
+  stockMovements StockMovement[]
+
+  @@index([categoryId])
+  @@map("businesses")
+}
+
+model BusinessUser {
+  id          String       @id @default(uuid())
+  businessId  String       @map("business_id")
+  userId      String       @map("user_id")
+  role        BusinessRole @default(CASHIER)
+  permissions Json?        // { "kassa": {"view":true,"edit":true}, ... }
+  createdById String?      @map("created_by")
+  isActive    Boolean      @default(true) @map("is_active")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  business  Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user      User     @relation("MemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User?    @relation("MemberCreatedBy", fields: [createdById], references: [id])
+
+  @@unique([businessId, userId])
+  @@map("business_users")
+}
+
+model Product {
+  id         String      @id @default(uuid())
+  businessId String      @map("business_id")
+  nameUz     String      @map("name_uz")
+  nameRu     String?     @map("name_ru")
+  nameEn     String?     @map("name_en")
+  price      Int         @default(0) // sotuv narxi (so'm)
+  costPrice  Int         @default(0) @map("cost_price") // tannarx (so'm)
+  unit       ProductUnit @default(PIECE)
+  barcode    String?
+  sku        String?     // artikul
+  linkoCode  String?     @map("linko_code")
+  category   String?
+  size       String?     // kiyim-kechak uchun
+  color      String?     // kiyim-kechak uchun
+  stock      Float       @default(0) // qoldiq (kg uchun kasrli bo'lishi mumkin)
+  minStock   Float       @default(0) @map("min_stock") // minimal qoldiq (ogohlantirish)
+  isActive   Boolean     @default(true) @map("is_active")
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  business  Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  movements StockMovement[]
+
+  @@index([businessId])
+  @@map("products")
+}
+
+model Transaction {
+  id             String      @id @default(uuid())
+  userId         String      @map("user_id")
+  businessId     String      @map("business_id")
+  cashierId      String?     @map("cashier_id")
+  amount         Int         @default(0) // to'langan summa (so'm)
+  discountAmount Int         @default(0) @map("discount_amount") // tejalgan (so'm)
+  paymentType    PaymentType @default(CASH) @map("payment_type")
+  qrSessionId    String?     @map("qr_session_id")
+  fiscalNumber   String?     @map("fiscal_number")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  user     User      @relation("TxUser", fields: [userId], references: [id])
+  cashier  User?     @relation("TxCashier", fields: [cashierId], references: [id])
+  business Business  @relation(fields: [businessId], references: [id])
+
+  @@index([userId])
+  @@index([businessId])
+  @@map("transactions")
+}
+
+model QrSession {
+  id          String      @id @default(uuid())
+  userId      String      @map("user_id")
+  businessId  String      @map("business_id")
+  hash        String      @unique
+  lat         Float       @default(0)
+  lng         Float       @default(0)
+  paymentType PaymentType @default(CASH) @map("payment_type")
+  expiresAt   DateTime    @map("expires_at")
+  usedAt      DateTime?   @map("used_at")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id])
+  business Business @relation(fields: [businessId], references: [id])
+
+  @@index([userId])
+  @@map("qr_sessions")
+}
+
+model Subscription {
+  id            String                    @id @default(uuid())
+  userId        String                    @map("user_id")
+  plan          PlanType                  @default(STANDARD)
+  price         Int                       @default(0)
+  paymentMethod SubscriptionPaymentMethod @default(TRIAL) @map("payment_method")
+  startsAt      DateTime                  @default(now()) @map("starts_at")
+  endsAt        DateTime                  @map("ends_at")
+  autoRenew     Boolean                   @default(false) @map("auto_renew")
+  isTrial       Boolean                   @default(false) @map("is_trial")
+  isActive      Boolean                   @default(true) @map("is_active")
+  createdAt     DateTime                  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+// Tarif katalogi — admin paneldan narxlar sozlanadi
+model Plan {
+  id           String   @id @default(uuid())
+  code         PlanType @unique
+  name         String
+  priceMonthly Int      @map("price_monthly")
+  features     Json
+  isPopular    Boolean  @default(false) @map("is_popular")
+  isExclusive  Boolean  @default(false) @map("is_exclusive")
+  sortOrder    Int      @default(0) @map("sort_order")
+
+  @@map("plans")
+}
+
+model Promotion {
+  id            String          @id @default(uuid())
+  businessId    String          @map("business_id")
+  type          PromotionType   @default(DISCOUNT)
+  discountPct   Int             @default(0) @map("discount_pct")
+  titleUz       String          @map("title_uz")
+  titleRu       String?         @map("title_ru")
+  titleEn       String?         @map("title_en")
+  description   String?
+  imageColor    Int             @default(0) @map("image_color")
+  imageUrl      String?         @map("image_url")
+  startsAt      DateTime?       @map("starts_at")
+  endsAt        DateTime?       @map("ends_at")
+  status        PromotionStatus @default(PENDING)
+  approvedById  String?         @map("approved_by")
+  rejectReason  String?         @map("reject_reason")
+  likes         Int             @default(0)
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  business   Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  approvedBy User?       @relation("PromotionApprover", fields: [approvedById], references: [id])
+  promoCodes PromoCode[]
+
+  @@index([businessId])
+  @@map("promotions")
+}
+
+model PromoCode {
+  id          String    @id @default(uuid())
+  promotionId String    @map("promotion_id")
+  userId      String?   @map("user_id")
+  code        String    @unique
+  usedAt      DateTime? @map("used_at")
+  validUntil  DateTime? @map("valid_until")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+
+  @@map("promo_codes")
+}
+
+model Story {
+  id         String   @id @default(uuid())
+  businessId String   @map("business_id")
+  userId     String   @map("user_id")
+  mediaUrl   String?  @map("media_url")
+  mediaType  String?  @map("media_type") // image / video
+  rating     Int?
+  lat        Float?
+  lng        Float?
+  isReported Boolean  @default(false) @map("is_reported")
+  createdAt  DateTime @default(now()) @map("created_at")
+  expiresAt  DateTime @map("expires_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@map("stories")
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  businessId String   @map("business_id")
+  rating     Int      @default(5)
+  comment    String?
+  reply      String?
+  mediaUrl   String?  @map("media_url")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@map("reviews")
+}
+
+model Favorite {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  businessId String   @map("business_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, businessId])
+  @@map("favorites")
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  type      NotificationType @default(SYSTEM)
+  title     String
+  body      String
+  imageUrl  String?          @map("image_url")
+  data      Json?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("notifications")
+}
+
+// Audit log — har bir muhim amal (Super Admin nazorati)
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?  @map("actor_id")
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  oldVal    Json?    @map("old_val")
+  newVal    Json?    @map("new_val")
+  ip        String?
+  device    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
+
+// Soft-delete arxivi — 30 kun, faqat Super Admin tiklaydi
+model DeletedRecord {
+  id          String   @id @default(uuid())
+  tableName   String   @map("table_name")
+  recordId    String   @map("record_id")
+  data        Json
+  deletedById String?  @map("deleted_by")
+  deletedAt   DateTime @default(now()) @map("deleted_at")
+  permanentAt DateTime @map("permanent_at")
+
+  @@map("deleted_records")
+}
+
+
+// ───────────────────────── Ombor (Inventory) ─────────────────────────
+
+// Yetkazib beruvchi (prixod uchun)
+model Supplier {
+  id         String   @id @default(uuid())
+  businessId String   @map("business_id")
+  name       String
+  phone      String?
+  note       String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  business  Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  movements StockMovement[]
+
+  @@index([businessId])
+  @@map("suppliers")
+}
+
+// Ombor harakati: prixod, sotuv, spisaniye, korrektirovka, ko'chirish, razdelka
+model StockMovement {
+  id          String            @id @default(uuid())
+  businessId  String            @map("business_id")
+  productId   String            @map("product_id")
+  type        StockMovementType
+  qty         Float // musbat = kirim, manfiy = chiqim
+  costPrice   Int               @default(0) @map("cost_price") // prixodda tannarx
+  reason      String? // spisaniye/korrektirovka sababi
+  supplierId  String?           @map("supplier_id")
+  createdById String?           @map("created_by")
+  createdAt   DateTime          @default(now()) @map("created_at")
+
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  product  Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  supplier Supplier? @relation(fields: [supplierId], references: [id])
+
+  @@index([businessId])
+  @@index([productId])
+  @@map("stock_movements")
+}

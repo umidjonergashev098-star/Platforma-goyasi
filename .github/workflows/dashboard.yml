@@ -1,0 +1,31 @@
+name: OnePass Business Dashboard — Build
+
+# Next.js dashboard kompilyatsiya bo'lishini (TS xatosi yo'qligini) tekshiradi.
+
+on:
+  push:
+    branches: [feature/business-dashboard, feature/user-mobile-app, main]
+    paths:
+      - "BIZNES-DESKTOP/**"
+      - ".github/workflows/dashboard.yml"
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    name: Next.js build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: BIZNES-DESKTOP
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Paketlar
+        run: npm install
+
+      - name: Build (next build)
+        run: npm run build
